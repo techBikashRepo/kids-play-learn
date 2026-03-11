@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parent Dashboard – Kids Play & Learn</title>
+    <style>
+      /* ── Reset & variables ────────────────────────────────────── */
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --primary: #667eea;
+        --accent: #764ba2;
+        --success: #51cf66;
+        --warning: #ffd43b;
+        --danger: #ff6b6b;
+        --bg: #f8f9ff;
+        --card-bg: #ffffff;
+        --text: #333344;
+        --muted: #778899;
+        --radius: 16px;
+        --shadow: 0 4px 20px rgba(102, 126, 234, 0.12);
+      }
+
+      body {
+        font-family: "Segoe UI", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        min-height: 100vh;
+      }
+
+      /* ── Top bar ──────────────────────────────────────────────── */
+      .topbar {
+        background: linear-gradient(135deg, var(--primary), var(--accent));
+        color: #fff;
+        padding: 1rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.15);
+      }
+      .topbar-title {
+        font-size: 1.3rem;
+        font-weight: 700;
+      }
+      .topbar-sub {
+        font-size: 0.8rem;
+        opacity: 0.85;
+        margin-top: 2px;
+      }
+      .topbar-actions {
+        display: flex;
+        gap: 0.6rem;
+      }
+      .topbar-btn {
+        background: rgba(255, 255, 255, 0.2);
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        color: #fff;
+        border-radius: 8px;
+        padding: 0.4rem 0.9rem;
+        font-size: 0.85rem;
+        cursor: pointer;
+        text-decoration: none;
+        transition: background 0.2s;
+      }
+      .topbar-btn:hover {
+        background: rgba(255, 255, 255, 0.35);
+      }
+
+      /* ── Layout ───────────────────────────────────────────────── */
+      .dash-wrap {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 1.5rem;
+      }
+
+      .dash-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+
+      /* ── Cards ────────────────────────────────────────────────── */
+      .card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1.2rem;
+      }
+      .card-title {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--muted);
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        margin-bottom: 0.5rem;
+      }
+
+      /* Stat cards */
+      .stat-card {
+        text-align: center;
+      }
+      .stat-icon {
+        font-size: 2rem;
+        margin-bottom: 0.3rem;
+      }
+      .stat-value {
+        font-size: 2rem;
+        font-weight: 800;
+        color: var(--primary);
+      }
+      .stat-label {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 0.2rem;
+      }
+
+      /* Score ring */
+      .score-card {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .score-ring-wrap {
+        position: relative;
+        flex-shrink: 0;
+      }
+      .score-ring-label {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        font-size: 1.4rem;
+        font-weight: 800;
+        color: var(--primary);
+      }
+      .score-info h3 {
+        font-size: 1rem;
+        font-weight: 700;
+      }
+      .score-info p {
+        font-size: 0.8rem;
+        color: var(--muted);
+        margin-top: 0.3rem;
+      }
+
+      /* ── Section header ───────────────────────────────────────── */
+      .section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        margin: 1.5rem 0 0.8rem;
+        color: var(--text);
+      }
+
+      /* ── Chart ────────────────────────────────────────────────── */
+      .chart-card canvas {
+        width: 100%;
+        height: 150px;
+        display: block;
+        margin-top: 0.5rem;
+      }
+
+      /* ── World progress ───────────────────────────────────────── */
+      .world-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+        gap: 0.8rem;
+        margin-bottom: 1.5rem;
+      }
+      .world-card {
+        background: var(--card-bg);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 1rem;
+        text-align: center;
+      }
+      .world-card .world-icon {
+        font-size: 1.8rem;
+      }
+      .world-card .world-name {
+        font-size: 0.85rem;
+        font-weight: 600;
+        margin: 0.3rem 0;
+      }
+      .world-card .world-stars {
+        font-size: 1rem;
+      }
+      .world-progress {
+        background: #eef;
+        border-radius: 99px;
+        height: 6px;
+        margin-top: 0.5rem;
+        overflow: hidden;
+      }
+      .world-progress-fill {
+        height: 100%;
+        border-radius: 99px;
+        background: linear-gradient(90deg, var(--primary), var(--accent));
+        transition: width 0.6s ease;
+      }
+
+      /* ── Game breakdown ───────────────────────────────────────── */
+      .game-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      .game-table th {
+        text-align: left;
+        padding: 0.5rem 0.8rem;
+        color: var(--muted);
+        font-weight: 600;
+        border-bottom: 1px solid #eee;
+      }
+      .game-table td {
+        padding: 0.6rem 0.8rem;
+        border-bottom: 1px solid #f5f5f5;
+      }
+      .game-table tr:last-child td {
+        border-bottom: none;
+      }
+      .acc-pill {
+        display: inline-block;
+        padding: 0.15rem 0.6rem;
+        border-radius: 99px;
+        font-size: 0.75rem;
+        font-weight: 700;
+      }
+      .acc-high {
+        background: #d3f9d8;
+        color: #2f9e44;
+      }
+      .acc-mid {
+        background: #fff3bf;
+        color: #e67700;
+      }
+      .acc-low {
+        background: #ffe3e3;
+        color: #c92a2a;
+      }
+
+      /* ── Badges ───────────────────────────────────────────────── */
+      .badge-grid {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      .badge-item {
+        background: linear-gradient(135deg, #ffeaa7, #fab005);
+        border-radius: 10px;
+        padding: 0.3rem 0.7rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: #5f3c0a;
+      }
+      .badge-empty {
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      /* ── Sessions ─────────────────────────────────────────────── */
+      .session-list {
+        list-style: none;
+      }
+      .session-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        padding: 0.6rem 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 0.85rem;
+      }
+      .session-item:last-child {
+        border-bottom: none;
+      }
+      .session-game {
+        font-weight: 600;
+        flex: 1;
+      }
+      .session-stars {
+        color: #f7a800;
+      }
+      .session-acc {
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+      .session-date {
+        color: var(--muted);
+        font-size: 0.78rem;
+      }
+
+      /* ── Report modal ─────────────────────────────────────────── */
+      #report-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        z-index: 999;
+        align-items: center;
+        justify-content: center;
+      }
+      #report-modal.open {
+        display: flex;
+      }
+      .report-box {
+        background: #fff;
+        border-radius: 18px;
+        padding: 1.5rem;
+        max-width: 540px;
+        width: 90%;
+        max-height: 80vh;
+        overflow-y: auto;
+      }
+      .report-box h2 {
+        font-size: 1.1rem;
+        margin-bottom: 0.8rem;
+      }
+      .report-text {
+        font-family: monospace;
+        font-size: 0.82rem;
+        white-space: pre;
+        background: #f8f8f8;
+        border-radius: 10px;
+        padding: 1rem;
+        overflow-x: auto;
+      }
+      .report-actions {
+        display: flex;
+        gap: 0.6rem;
+        margin-top: 1rem;
+        justify-content: flex-end;
+      }
+      .btn {
+        padding: 0.5rem 1.2rem;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.9rem;
+        font-weight: 600;
+        transition: opacity 0.2s;
+      }
+      .btn:hover {
+        opacity: 0.85;
+      }
+      .btn-primary {
+        background: var(--primary);
+        color: #fff;
+      }
+      .btn-ghost {
+        background: #eee;
+        color: #555;
+      }
+
+      /* ── Trend badge ──────────────────────────────────────────── */
+      .trend-badge {
+        font-weight: 700;
+        padding: 0.1rem 0.5rem;
+        border-radius: 99px;
+        font-size: 0.8rem;
+      }
+      .trend-up {
+        background: #d3f9d8;
+        color: #2f9e44;
+      }
+      .trend-down {
+        background: #ffe3e3;
+        color: #c92a2a;
+      }
+      .trend-flat {
+        background: #f0f0f0;
+        color: #888;
+      }
+
+      @media (max-width: 600px) {
+        .dash-grid {
+          grid-template-columns: 1fr 1fr;
+        }
+        .topbar {
+          flex-wrap: wrap;
+          gap: 0.5rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ── Top bar ─────────────────────────────────────────────── -->
+    <header class="topbar">
+      <div>
+        <div class="topbar-title">👨‍👩‍👧 Parent Dashboard</div>
+        <div class="topbar-sub" id="report-date"></div>
+      </div>
+      <div class="topbar-actions">
+        <button class="topbar-btn" onclick="openReport()">📄 Report</button>
+        <button class="topbar-btn" onclick="copyExport()">📋 Export</button>
+        <a href="../index.html" class="topbar-btn">🏠 Back to App</a>
+      </div>
+    </header>
+
+    <!-- ── Main content ────────────────────────────────────────── -->
+    <main class="dash-wrap">
+      <!-- Stat cards -->
+      <div class="dash-grid" id="stat-grid"></div>
+
+      <!-- Learning score + weekly chart -->
+      <div
+        style="
+          display: grid;
+          grid-template-columns: 1fr 2fr;
+          gap: 1rem;
+          margin-bottom: 1rem;
+        "
+        id="score-chart-row"
+      >
+        <div class="card score-card" id="score-card">
+          <div class="score-ring-wrap">
+            <svg
+              id="score-svg"
+              width="90"
+              height="90"
+              viewBox="0 0 90 90"
+            ></svg>
+            <div class="score-ring-label" id="score-ring-val">--</div>
+          </div>
+          <div class="score-info">
+            <h3>Learning Score</h3>
+            <p id="score-trend-txt"></p>
+          </div>
+        </div>
+        <div class="card chart-card">
+          <div class="card-title">Weekly Activity (Sessions / day)</div>
+          <canvas id="weekly-chart"></canvas>
+        </div>
+      </div>
+
+      <!-- World progress -->
+      <div class="section-title">🌍 World Progress</div>
+      <div class="world-grid" id="world-grid"></div>
+
+      <!-- Game breakdown -->
+      <div class="section-title" id="game-section-title">🎮 Game Breakdown</div>
+      <div class="card" style="overflow-x: auto; margin-bottom: 1.5rem">
+        <table class="game-table" id="game-table">
+          <thead>
+            <tr>
+              <th>Game</th>
+              <th>Sessions</th>
+              <th>Best Stars</th>
+              <th>Accuracy</th>
+            </tr>
+          </thead>
+          <tbody id="game-tbody"></tbody>
+        </table>
+      </div>
+
+      <!-- Badges -->
+      <div class="section-title">🏅 Badges Earned</div>
+      <div class="card" style="margin-bottom: 1.5rem">
+        <div class="badge-grid" id="badge-grid"></div>
+      </div>
+
+      <!-- Recent sessions -->
+      <div class="section-title">🕓 Recent Sessions</div>
+      <div class="card" style="margin-bottom: 2rem">
+        <ul class="session-list" id="session-list"></ul>
+      </div>
+    </main>
+
+    <!-- ── Report modal ─────────────────────────────────────────── -->
+    <div
+      id="report-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Progress Report"
+    >
+      <div class="report-box">
+        <h2>📄 Progress Report</h2>
+        <pre class="report-text" id="report-text"></pre>
+        <div class="report-actions">
+          <button class="btn btn-ghost" onclick="closeReport()">Close</button>
+          <button class="btn btn-primary" onclick="copyReport()">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Scripts ──────────────────────────────────────────────── -->
+    <script src="../lang/en.js"></script>
+    <script src="../lang/hi.js"></script>
+    <script src="analytics.js"></script>
+    <script>
+      "use strict";
+
+      // ── Helpers ────────────────────────────────────────────────────
+      function fmt(n) {
+        return n !== undefined && n !== null ? String(n) : "–";
+      }
+      function pct(c, t) {
+        return t > 0 ? Math.round((c / t) * 100) + "%" : "–";
+      }
+      function stars(n) {
+        return "⭐".repeat(Math.max(0, Math.min(5, n || 0)));
+      }
+
+      function dateStr(ts) {
+        if (!ts) return "";
+        return new Date(ts).toLocaleDateString(undefined, {
+          month: "short",
+          day: "numeric",
+        });
+      }
+
+      // ── Init ────────────────────────────────────────────────────────
+      (function init() {
+        document.getElementById("report-date").textContent =
+          new Date().toLocaleDateString("en-US", {
+            weekday: "long",
+            year: "numeric",
+            month: "long",
+            day: "numeric",
+          });
+
+        renderStats();
+        renderScoreRing();
+        renderWeeklyChart();
+        renderWorlds();
+        renderGameTable();
+        renderBadges();
+        renderSessions();
+      })();
+
+      // ── Stat cards ─────────────────────────────────────────────────
+      function renderStats() {
+        const s = Analytics.getOverallStats();
+        const grid = document.getElementById("stat-grid");
+        const cards = [
+          { icon: "⭐", value: s.totalStars, label: "Total Stars" },
+          { icon: "🏆", value: s.currentLevel, label: "Current Level" },
+          { icon: "🎮", value: s.totalSessions, label: "Sessions" },
+          { icon: "🎯", value: s.accuracy + "%", label: "Accuracy" },
+          { icon: "⏱️", value: s.totalMinutes, label: "Minutes Learned" },
+          { icon: "🔥", value: s.streakDays, label: "Day Streak" },
+          { icon: "🏅", value: s.badgesEarned, label: "Badges" },
+          { icon: "🌍", value: s.gamesPlayed, label: "Games Explored" },
+        ];
+        grid.innerHTML = cards
+          .map(
+            (c) => `
+    <div class="card stat-card">
+      <div class="stat-icon">${c.icon}</div>
+      <div class="stat-value">${c.value}</div>
+      <div class="stat-label">${c.label}</div>
+    </div>
+  `,
+          )
+          .join("");
+      }
+
+      // ── Score ring ──────────────────────────────────────────────────
+      function renderScoreRing() {
+        const score = Analytics.calculateLearningScore();
+        const trend = Analytics.getWeeklyTrend();
+        const svg = document.getElementById("score-svg");
+        const valEl = document.getElementById("score-ring-val");
+        const trendEl = document.getElementById("score-trend-txt");
+
+        const r = 35;
+        const circ = 2 * Math.PI * r;
+        const pct = score / 100;
+
+        svg.innerHTML = `
+    <circle cx="45" cy="45" r="${r}" fill="none" stroke="#eee" stroke-width="8"/>
+    <circle cx="45" cy="45" r="${r}" fill="none"
+      stroke="#667eea" stroke-width="8"
+      stroke-linecap="round"
+      stroke-dasharray="${circ}"
+      stroke-dashoffset="${circ * (1 - pct)}"
+      transform="rotate(-90 45 45)"
+      style="transition:stroke-dashoffset 1s ease"/>
+  `;
+        valEl.textContent = score;
+
+        const cls =
+          trend > 5 ? "trend-up" : trend < -5 ? "trend-down" : "trend-flat";
+        const icon = trend > 5 ? "📈" : trend < -5 ? "📉" : "➡️";
+        trendEl.innerHTML = `Weekly <span class="trend-badge ${cls}">${icon} ${trend > 0 ? "+" : ""}${trend}%</span>`;
+      }
+
+      // ── Weekly chart ────────────────────────────────────────────────
+      function renderWeeklyChart() {
+        requestAnimationFrame(() =>
+          Analytics.renderWeeklyChart("weekly-chart"),
+        );
+      }
+
+      // ── Worlds ──────────────────────────────────────────────────────
+      function renderWorlds() {
+        const progress = Analytics.getWorldProgress();
+        const WORLDS = [
+          { id: "forest", name: "Forest", emoji: "🌳", color: "#40c057" },
+          { id: "ocean", name: "Ocean", emoji: "🌊", color: "#228be6" },
+          { id: "castle", name: "Castle", emoji: "🏰", color: "#9c36b5" },
+          { id: "space", name: "Space", emoji: "🚀", color: "#1c1c2e" },
+          { id: "art", name: "Art", emoji: "🎨", color: "#e67700" },
+          { id: "city", name: "City", emoji: "🏙️", color: "#495057" },
+        ];
+
+        const grid = document.getElementById("world-grid");
+        grid.innerHTML = WORLDS.map((w) => {
+          const p = progress[w.id] || {};
+          const pct = Math.min(100, ((p.stars || 0) / 9) * 100);
+          return `
+      <div class="world-card">
+        <div class="world-icon">${w.emoji}</div>
+        <div class="world-name">${w.name}</div>
+        <div class="world-stars">${"⭐".repeat(Math.min(9, p.stars || 0))}</div>
+        <div class="world-progress">
+          <div class="world-progress-fill" style="width:${pct}%"></div>
+        </div>
+      </div>
+    `;
+        }).join("");
+      }
+
+      // ── Game table ──────────────────────────────────────────────────
+      function renderGameTable() {
+        const breakdown = Analytics.getGameBreakdown();
+        const tbody = document.getElementById("game-tbody");
+
+        if (!breakdown.length) {
+          tbody.innerHTML = `<tr><td colspan="4" style="color:#aaa;padding:1rem;text-align:center">No sessions recorded yet</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = breakdown
+          .map((g) => {
+            const total = (g.correct || 0) + (g.wrong || 0);
+            const acc = pct(g.correct, total);
+            const num = total > 0 ? parseInt(acc) || 0 : -1;
+            const cls =
+              num < 0
+                ? ""
+                : num >= 75
+                  ? "acc-high"
+                  : num >= 50
+                    ? "acc-mid"
+                    : "acc-low";
+            return `
+      <tr>
+        <td>${g.gameId}</td>
+        <td>${g.sessions}</td>
+        <td>${"⭐".repeat(g.stars)}</td>
+        <td>${cls ? `<span class="acc-pill ${cls}">${acc}</span>` : "–"}</td>
+      </tr>
+    `;
+          })
+          .join("");
+      }
+
+      // ── Badges ──────────────────────────────────────────────────────
+      function renderBadges() {
+        const badges = Analytics.getBadges();
+        const grid = document.getElementById("badge-grid");
+        if (!badges.length) {
+          grid.innerHTML = `<span class="badge-empty">No badges earned yet — keep playing!</span>`;
+          return;
+        }
+        grid.innerHTML = badges
+          .map((b) => `<span class="badge-item">🏅 ${b}</span>`)
+          .join("");
+      }
+
+      // ── Sessions ────────────────────────────────────────────────────
+      function renderSessions() {
+        const sessions = Analytics.getRecentSessions(15);
+        const list = document.getElementById("session-list");
+
+        if (!sessions.length) {
+          list.innerHTML = `<li style="color:#aaa;padding:0.8rem 0">No sessions yet. Let the little one start playing! 🎮</li>`;
+          return;
+        }
+
+        list.innerHTML = sessions
+          .map((s) => {
+            const total = (s.correct || 0) + (s.wrong || 0);
+            const acc = pct(s.correct, total);
+            return `
+      <li class="session-item">
+        <span>🎮</span>
+        <span class="session-game">${s.gameId || "Unknown game"}</span>
+        <span class="session-stars">${"⭐".repeat(s.stars || 0)}</span>
+        <span class="session-acc">${acc} correct</span>
+        <span class="session-date">${dateStr(s.timestamp)}</span>
+      </li>
+    `;
+          })
+          .join("");
+      }
+
+      // ── Report modal ────────────────────────────────────────────────
+      function openReport() {
+        document.getElementById("report-text").textContent =
+          Analytics.generateReport();
+        document.getElementById("report-modal").classList.add("open");
+      }
+      function closeReport() {
+        document.getElementById("report-modal").classList.remove("open");
+      }
+      function copyReport() {
+        navigator.clipboard &&
+          navigator.clipboard
+            .writeText(document.getElementById("report-text").textContent)
+            .then(() => alert("Report copied!"))
+            .catch(() => {});
+      }
+      function copyExport() {
+        const data = Analytics.exportData();
+        navigator.clipboard &&
+          navigator.clipboard
+            .writeText(data)
+            .then(() => alert("Data exported to clipboard!"))
+            .catch(() => alert("Copy failed — try the Report button instead."));
+      }
+
+      // Close modal on backdrop click
+      document
+        .getElementById("report-modal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeReport();
+        });
+    </script>
+  </body>
+</html>
