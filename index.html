@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <meta name="theme-color" content="#667eea" />
+    <meta
+      name="description"
+      content="A fun, Duolingo-style learning adventure for children aged 5-7. Learn letters, numbers, shapes, animals and more!"
+    />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="Kids Learning" />
+    <link rel="manifest" href="manifest.json" />
+    <link rel="apple-touch-icon" href="assets/images/icon-192.png" />
+    <title>Kids Learning Adventure 🌟</title>
+
+    <!-- ══ Stylesheet ══════════════════════════════════════════ -->
+    <link rel="stylesheet" href="style.css" />
+
+    <!-- Toast + bump styles (small additions on top of style.css) -->
+    <style>
+      /* Toast notifications */
+      #toast-container {
+        position: fixed;
+        bottom: 78px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: calc(100% - 32px);
+        max-width: 440px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        z-index: 999;
+        pointer-events: none;
+      }
+      .toast {
+        background: rgba(30, 20, 50, 0.92);
+        color: white;
+        font-family: "Nunito", sans-serif;
+        font-size: 15px;
+        font-weight: 700;
+        padding: 12px 20px;
+        border-radius: 24px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        opacity: 0;
+        transform: translateY(16px) scale(0.95);
+        transition:
+          opacity 0.3s,
+          transform 0.3s;
+        text-align: center;
+        pointer-events: none;
+      }
+      .toast.toast-show {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+      /* Star bump */
+      .bump-anim {
+        animation: bump 0.35s ease;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- ░░░░░░░░░░░  APP ROOT  ░░░░░░░░░░░ -->
+    <div id="app">
+      <!-- ══ PWA INSTALL BANNER ══════════════════════════════════ -->
+      <div id="install-banner" class="hidden">
+        <span>📲 Add to Home Screen for full experience!</span>
+        <div style="display: flex; gap: 8px">
+          <button id="install-btn">Install</button>
+          <button
+            id="install-dismiss"
+            style="
+              background: transparent;
+              border: 1px solid rgba(255, 255, 255, 0.5);
+              color: white;
+              font-size: 13px;
+              padding: 8px 14px;
+              border-radius: 20px;
+            "
+          >
+            ✕
+          </button>
+        </div>
+      </div>
+
+      <!-- ══ SCREEN: SPLASH ══════════════════════════════════════ -->
+      <div id="screen-splash" class="screen active">
+        <div
+          style="
+            min-height: 100vh;
+            background: linear-gradient(
+              135deg,
+              #667eea 0%,
+              #764ba2 50%,
+              #f7971e 100%
+            );
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            text-align: center;
+            gap: 16px;
+          "
+        >
+          <div class="splash-logo">🌟</div>
+          <h1 class="splash-title">Kids Learning<br />Adventure</h1>
+          <p class="splash-sub">Learn &amp; Play Every Day! 🎉</p>
+          <div class="splash-stars" style="font-size: 32px">⭐ 🏅 🚀 🦋 🎯</div>
+          <p
+            style="
+              color: rgba(255, 255, 255, 0.7);
+              font-size: 13px;
+              margin-top: 20px;
+            "
+          >
+            Loading your adventure…
+          </p>
+        </div>
+      </div>
+
+      <!-- ══ SCREEN: HOME ════════════════════════════════════════ -->
+      <div id="screen-home" class="screen">
+        <!-- Header -->
+        <div class="home-header">
+          <div class="home-header-top">
+            <span class="app-title">🌟 Adventure</span>
+            <div class="header-btns">
+              <button
+                class="btn-icon nav-tab"
+                data-screen="settings"
+                title="Settings"
+              >
+                ⚙️
+              </button>
+            </div>
+          </div>
+          <div class="player-stat-bar">
+            <div class="stat-avatar">🦖</div>
+            <div class="stat-info">
+              <div class="stat-level-name" id="home-level-name">
+                ⭐ Explorer
+              </div>
+              <div class="stat-stars" id="home-stars-count">⭐ 0</div>
+            </div>
+            <div class="stat-streak" id="home-streak-count">🔥0</div>
+          </div>
+        </div>
+
+        <!-- Quick stats -->
+        <div class="quick-stats">
+          <div class="qs-item">
+            <div class="qs-icon">⭐</div>
+            <div class="qs-num" id="qs-stars">0</div>
+            <div class="qs-lbl">Stars</div>
+          </div>
+          <div class="qs-item">
+            <div class="qs-icon">✅</div>
+            <div class="qs-num" id="qs-correct">0</div>
+            <div class="qs-lbl">Correct</div>
+          </div>
+          <div class="qs-item">
+            <div class="qs-icon">🔥</div>
+            <div class="qs-num" id="qs-streak">0</div>
+            <div class="qs-lbl">Best Streak</div>
+          </div>
+          <div class="qs-item">
+            <div class="qs-icon">🎮</div>
+            <div class="qs-num" id="qs-sessions">0</div>
+            <div class="qs-lbl">Sessions</div>
+          </div>
+        </div>
+
+        <!-- Quick play button -->
+        <div style="padding: 12px 16px 4px">
+          <button
+            class="btn-start full-w bounce-btn nav-tab"
+            data-screen="map"
+            style="font-size: 20px; padding: 20px; width: 100%"
+          >
+            🗺️ Go on Adventure!
+          </button>
+        </div>
+
+        <!-- World preview -->
+        <div class="section-title">🌍 Worlds</div>
+        <div
+          style="
+            display: flex;
+            gap: 10px;
+            padding: 8px 16px;
+            overflow-x: auto;
+            padding-bottom: 16px;
+          "
+        >
+          <button
+            onclick="App.showScreen('map')"
+            style="
+              flex-shrink: 0;
+              background: linear-gradient(135deg, #56ab2f, #a8e063);
+              color: white;
+              font-size: 13px;
+              font-weight: 800;
+              padding: 14px 16px;
+              border-radius: 20px;
+              box-shadow: 0 4px 0 #3a7d1f;
+              min-width: 100px;
+              min-height: 56px;
+            "
+          >
+            🌲 Forest
+          </button>
+          <button
+            onclick="App.showScreen('map')"
+            style="
+              flex-shrink: 0;
+              background: linear-gradient(135deg, #2193b0, #6dd5ed);
+              color: white;
+              font-size: 13px;
+              font-weight: 800;
+              padding: 14px 16px;
+              border-radius: 20px;
+              box-shadow: 0 4px 0 #15728a;
+              min-width: 100px;
+              min-height: 56px;
+            "
+          >
+            🌊 Ocean
+          </button>
+          <button
+            onclick="App.showScreen('map')"
+            style="
+              flex-shrink: 0;
+              background: linear-gradient(135deg, #f7971e, #ffd200);
+              color: #333;
+              font-size: 13px;
+              font-weight: 800;
+              padding: 14px 16px;
+              border-radius: 20px;
+              box-shadow: 0 4px 0 #c07800;
+              min-width: 100px;
+              min-height: 56px;
+            "
+          >
+            🏰 Castle
+          </button>
+          <button
+            onclick="App.showScreen('map')"
+            style="
+              flex-shrink: 0;
+              background: linear-gradient(135deg, #1a1a2e, #4a4a8a);
+              color: white;
+              font-size: 13px;
+              font-weight: 800;
+              padding: 14px 16px;
+              border-radius: 20px;
+              box-shadow: 0 4px 0 #0f0f1e;
+              min-width: 100px;
+              min-height: 56px;
+            "
+          >
+            🚀 Space
+          </button>
+        </div>
+
+        <!-- Footer space for nav bar -->
+        <div style="height: 80px"></div>
+      </div>
+
+      <!-- ══ SCREEN: MAP ═════════════════════════════════════════ -->
+      <div id="screen-map" class="screen">
+        <div id="world-map-container">
+          <!-- WorldMap.render() injects here -->
+          <div style="padding: 40px; text-align: center; color: #888">
+            Loading map…
+          </div>
+        </div>
+        <div style="height: 80px"></div>
+      </div>
+
+      <!-- ══ SCREEN: GAME ════════════════════════════════════════ -->
+      <div id="screen-game" class="screen">
+        <div id="game-container" class="game-active-container">
+          <!-- GameEngine.launch() injects here -->
+        </div>
+      </div>
+
+      <!-- ══ SCREEN: QUESTS ══════════════════════════════════════ -->
+      <div id="screen-quests" class="screen">
+        <!-- Header -->
+        <div class="top-bar">
+          <span class="top-bar-title">🎯 Quests &amp; Badges</span>
+        </div>
+        <div id="quest-panel-container" style="padding-bottom: 80px">
+          <!-- QuestPanel.render() injects here -->
+        </div>
+      </div>
+
+      <!-- ══ SCREEN: SETTINGS ════════════════════════════════════ -->
+      <div id="screen-settings" class="screen">
+        <div class="top-bar">
+          <span class="top-bar-title">⚙️ Settings</span>
+        </div>
+        <div id="settings-container" style="padding-bottom: 80px">
+          <!-- SettingsPanel.render() injects here -->
+        </div>
+      </div>
+
+      <!-- ══ SCREEN: DASHBOARD (Parents) ════════════════════════ -->
+      <div id="screen-dashboard" class="screen">
+        <div id="dashboard-container">
+          <!-- Dashboard.render() injects here -->
+        </div>
+      </div>
+
+      <!-- ══ MASCOT OVERLAY ══════════════════════════════════════ -->
+      <div
+        id="mascot-container"
+        class="mascot-container"
+        aria-hidden="true"
+      ></div>
+
+      <!-- ══ TOAST NOTIFICATIONS ═════════════════════════════════ -->
+      <div id="toast-container" aria-live="polite"></div>
+
+      <!-- ══ BOTTOM NAVIGATION ═══════════════════════════════════ -->
+      <nav class="bottom-nav" role="navigation" aria-label="Main navigation">
+        <button class="nav-tab active" data-screen="home">
+          <span class="nav-icon">🏠</span>
+          <span>Home</span>
+        </button>
+        <button class="nav-tab" data-screen="map">
+          <span class="nav-icon">🗺️</span>
+          <span>Worlds</span>
+        </button>
+        <button class="nav-tab" data-screen="quests">
+          <span class="nav-icon">🎯</span>
+          <span>Quests</span>
+        </button>
+        <button class="nav-tab" data-screen="settings">
+          <span class="nav-icon">⚙️</span>
+          <span>Settings</span>
+        </button>
+      </nav>
+    </div>
+    <!-- /#app -->
+
+    <!-- ══════════════════════════════════════════════════════════
+     SCRIPT LOADING ORDER (critical — do not reorder)
+     1. Language data  →  2. Engines  →  3. Games
+     →  4. Components  →  5. Dashboard  →  6. App bootstrap
+═══════════════════════════════════════════════════════════════ -->
+
+    <!-- 1 ── Language data ──────────────────────────────────── -->
+    <script src="lang/en.js"></script>
+    <script src="lang/hi.js"></script>
+
+    <!-- 2 ── Engine modules ─────────────────────────────────── -->
+    <script src="engine/voiceSystem.js"></script>
+    <script src="engine/mascot.js"></script>
+    <script src="engine/rewardSystem.js"></script>
+    <script src="engine/adaptiveLearning.js"></script>
+    <script src="engine/gameEngine.js"></script>
+
+    <!-- 3 ── Game packs ─────────────────────────────────────── -->
+    <script src="games/alphabetGames.js"></script>
+    <script src="games/mathGames.js"></script>
+    <script src="games/logicGames.js"></script>
+    <script src="games/knowledgeGames.js"></script>
+    <script src="games/funGames.js"></script>
+
+    <!-- 4 ── UI components ──────────────────────────────────── -->
+    <script src="components/worldMap.js"></script>
+    <script src="components/questPanel.js"></script>
+    <script src="components/settings.js"></script>
+
+    <!-- 5 ── Parent dashboard ───────────────────────────────── -->
+    <script src="dashboard/dashboard.js"></script>
+
+    <!-- 6 ── App bootstrap (last) ───────────────────────────── -->
+    <script src="script.js"></script>
+  </body>
+</html>
