@@ -1,0 +1,171 @@
+<!-- Kids Play & Learn — Animated Dino Mascot SVG
+     Used standalone OR referenced via <img src="assets/images/mascot.svg">
+     CSS animations are embedded; JS classes control states.
+     States: .mascot-idle .mascot-happy .mascot-sad .mascot-celebrate .mascot-talk
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 180 220" id="mascot-svg">
+<defs>
+  <style>
+    /* === BASE IDLE BOUNCE === */
+    #mascot-body-group {
+      animation: dinoIdle 2.2s ease-in-out infinite;
+      transform-origin: 90px 108px;
+    }
+    @keyframes dinoIdle {
+      0%,100% { transform: translateY(0px); }
+      50%      { transform: translateY(-9px); }
+    }
+    /* Arms idle sway */
+    #arm-left  { transform-origin: 38px 112px; animation: armSwayL 2.2s ease-in-out infinite; }
+    #arm-right { transform-origin: 142px 112px; animation: armSwayR 2.2s ease-in-out infinite; }
+    @keyframes armSwayL { 0%,100%{ transform: rotate(0deg); } 50%{ transform: rotate(-8deg); } }
+    @keyframes armSwayR { 0%,100%{ transform: rotate(0deg); } 50%{ transform: rotate(8deg); } }
+
+    /* Eye blink */
+    #eyelid-l, #eyelid-r {
+      animation: blink 4s step-end infinite;
+      transform-origin: center;
+    }
+    @keyframes blink {
+      0%,94%,100% { transform: scaleY(0); }
+      96%,98%     { transform: scaleY(1); }
+    }
+
+    /* Tail wag */
+    #dino-tail { transform-origin: 126px 148px; animation: tailWag 1.8s ease-in-out infinite; }
+    @keyframes tailWag {
+      0%,100% { transform: rotate(-4deg); }
+      50%     { transform: rotate(8deg); }
+    }
+
+    /* === HAPPY / CORRECT ===
+       parent gets class .state-happy — jump + wiggle */
+    .state-happy #mascot-body-group {
+      animation: dinoHappy 0.6s cubic-bezier(0.34,1.56,0.64,1) 3;
+    }
+    @keyframes dinoHappy {
+      0%   { transform: translateY(0) rotate(0deg) scale(1); }
+      30%  { transform: translateY(-22px) rotate(-5deg) scale(1.08); }
+      60%  { transform: translateY(-10px) rotate(4deg) scale(1.04); }
+      100% { transform: translateY(0) rotate(0deg) scale(1); }
+    }
+    .state-happy #arm-left  { animation: armWaveL 0.4s ease-in-out 5; }
+    .state-happy #arm-right { animation: armWaveR 0.4s ease-in-out 5; }
+    @keyframes armWaveL { 0%,100%{ transform: rotate(0); } 50%{ transform: rotate(-45deg); } }
+    @keyframes armWaveR { 0%,100%{ transform: rotate(0); } 50%{ transform: rotate(45deg); } }
+
+    /* === CELEBRATE ===
+       arms fully raised */
+    .state-celebrate #mascot-body-group {
+      animation: dinoCelebrate 0.5s ease-in-out 6;
+    }
+    @keyframes dinoCelebrate {
+      0%,100% { transform: translateY(0) scale(1); }
+      50%     { transform: translateY(-18px) scale(1.1); }
+    }
+    .state-celebrate #arm-left  { animation: armUpL 0.5s ease 6; }
+    .state-celebrate #arm-right { animation: armUpR 0.5s ease 6; }
+    @keyframes armUpL { 0%,100%{transform:rotate(0)} 50%{transform:rotate(-80deg)} }
+    @keyframes armUpR { 0%,100%{transform:rotate(0)} 50%{transform:rotate(80deg)} }
+
+    /* === WRONG / SAD === */
+    .state-sad #mascot-body-group {
+      animation: dinoSad 0.5s ease 2;
+    }
+    @keyframes dinoSad {
+      0%,100% { transform: translateX(0) rotate(0); }
+      25%     { transform: translateX(-8px) rotate(-3deg); }
+      75%     { transform: translateX(8px) rotate(3deg); }
+    }
+
+    /* === TALKING === */
+    .state-talk #dino-mouth {
+      animation: talkMouth 0.25s linear infinite;
+    }
+    @keyframes talkMouth {
+      0%,100% { transform: scaleY(1); }
+      50%     { transform: scaleY(1.6) translateY(2px); }
+    }
+    #dino-mouth { transform-origin: 90px 96px; }
+  </style>
+</defs>
+
+<!-- All in one group for global animation -->
+<g id="mascot-body-group">
+
+  <!-- TAIL -->
+  <g id="dino-tail">
+    <path d="M126 148 Q158 136 152 110" stroke="#388E3C" stroke-width="16" fill="none" stroke-linecap="round"/>
+    <path d="M152 110 Q162 96 156 88" stroke="#388E3C" stroke-width="10" fill="none" stroke-linecap="round"/>
+  </g>
+
+  <!-- BODY -->
+  <ellipse cx="80" cy="148" rx="44" ry="52" fill="#4CAF50"/>
+  <!-- BELLY -->
+  <ellipse cx="80" cy="152" rx="28" ry="36" fill="#C8E6C9"/>
+
+  <!-- NECK -->
+  <rect x="64" y="90" width="32" height="32" rx="14" fill="#4CAF50"/>
+
+  <!-- HEAD -->
+  <ellipse cx="82" cy="72" rx="40" ry="34" fill="#4CAF50"/>
+
+  <!-- SNOUT -->
+  <ellipse cx="110" cy="80" rx="24" ry="17" fill="#66BB6A"/>
+  <!-- Nostril -->
+  <circle cx="120" cy="75" r="3.5" fill="#2E7D32"/>
+
+  <!-- SPIKES on back of head -->
+  <polygon points="56,56 60,36 66,56" fill="#FF9800"/>
+  <polygon points="68,48 72,28 78,48" fill="#FFA726"/>
+  <polygon points="80,46 84,24 90,46" fill="#FF9800"/>
+
+  <!-- MOUTH group -->
+  <g id="dino-mouth">
+    <path d="M94 90 Q110 102 124 90" stroke="#2E7D32" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <!-- Teeth (shown on happy/talk) -->
+    <rect x="100" y="90" width="7" height="7" rx="1.5" fill="white"/>
+    <rect x="110" y="90" width="7" height="7" rx="1.5" fill="white"/>
+  </g>
+
+  <!-- EYE LEFT white -->
+  <circle cx="66" cy="64" r="13" fill="white"/>
+  <!-- EYE RIGHT white -->
+  <circle cx="94" cy="62" r="11" fill="white"/>
+
+  <!-- PUPIL LEFT -->
+  <circle cx="67" cy="65" r="7.5" fill="#1a1a2e"/>
+  <circle cx="70" cy="62" r="2.5" fill="white"/>
+
+  <!-- PUPIL RIGHT -->
+  <circle cx="95" cy="63" r="6" fill="#1a1a2e"/>
+  <circle cx="97" cy="61" r="2" fill="white"/>
+
+  <!-- EYELIDS (for blink) -->
+  <ellipse id="eyelid-l" cx="66" cy="64" rx="13" ry="13" fill="#4CAF50" transform="scale(1 0)"/>
+  <ellipse id="eyelid-r" cx="94" cy="62" rx="11" ry="11" fill="#4CAF50" transform="scale(1 0)"/>
+
+  <!-- LEFT ARM -->
+  <g id="arm-left">
+    <ellipse cx="38" cy="112" rx="16" ry="9" fill="#4CAF50"/>
+    <ellipse cx="28" cy="120" rx="8" ry="5" fill="#388E3C"/>
+  </g>
+
+  <!-- RIGHT ARM -->
+  <g id="arm-right">
+    <ellipse cx="142" cy="112" rx="16" ry="9" fill="#4CAF50"/>
+    <ellipse cx="152" cy="120" rx="8" ry="5" fill="#388E3C"/>
+  </g>
+
+  <!-- LEGS -->
+  <rect x="56" y="192" width="18" height="18" rx="9" fill="#388E3C"/>
+  <rect x="84" y="194" width="18" height="16" rx="8" fill="#388E3C"/>
+
+  <!-- TOE DETAILS -->
+  <circle cx="60" cy="208" r="3" fill="#2E7D32"/>
+  <circle cx="70" cy="210" r="3" fill="#2E7D32"/>
+  <circle cx="88" cy="208" r="3" fill="#2E7D32"/>
+  <circle cx="98" cy="210" r="3" fill="#2E7D32"/>
+
+</g>
+</svg>

@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" width="192" height="192">
+  <!-- Background gradient circle -->
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#ff6eb4"/>
+      <stop offset="50%" style="stop-color:#9b59ff"/>
+      <stop offset="100%" style="stop-color:#4cc9f0"/>
+    </linearGradient>
+    <linearGradient id="body" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#66BB6A"/>
+      <stop offset="100%" style="stop-color:#388E3C"/>
+    </linearGradient>
+    <clipPath id="round">
+      <rect width="192" height="192" rx="40"/>
+    </clipPath>
+  </defs>
+
+  <!-- Background -->
+  <rect width="192" height="192" rx="40" fill="url(#bg)"/>
+
+  <!-- Dino body -->
+  <ellipse cx="96" cy="130" rx="44" ry="48" fill="url(#body)"/>
+  <!-- Belly -->
+  <ellipse cx="96" cy="132" rx="28" ry="34" fill="#C8E6C9"/>
+  <!-- Neck -->
+  <rect x="82" y="78" width="28" height="26" rx="12" fill="url(#body)"/>
+  <!-- Head -->
+  <ellipse cx="96" cy="70" rx="38" ry="32" fill="url(#body)"/>
+  <!-- Snout -->
+  <ellipse cx="115" cy="76" rx="20" ry="14" fill="#81C784"/>
+  <!-- Nostril -->
+  <circle cx="123" cy="72" r="3" fill="#2E7D32"/>
+  <!-- Mouth smile -->
+  <path d="M98 84 Q115 96 128 84" stroke="#2E7D32" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+  <!-- Teeth -->
+  <rect x="104" y="84" width="7" height="7" rx="1.5" fill="white"/>
+  <rect x="114" y="84" width="7" height="7" rx="1.5" fill="white"/>
+
+  <!-- Eye (white) -->
+  <circle cx="82" cy="62" r="14" fill="white"/>
+  <!-- Pupil -->
+  <circle cx="84" cy="64" r="8" fill="#1a1a2e"/>
+  <!-- Pupil highlight -->
+  <circle cx="87" cy="61" r="3" fill="white"/>
+  <!-- Eyelash-line -->
+  <path d="M72 54 Q82 48 92 54" stroke="#2E7D32" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+
+  <!-- Spikes on top of head -->
+  <polygon points="68,48 72,28 78,48" fill="#FF9800"/>
+  <polygon points="80,42 84,20 90,42" fill="#FFA726"/>
+  <polygon points="92,40 96,18 102,40" fill="#FF9800"/>
+
+  <!-- Left arm (waving) -->
+  <ellipse cx="56" cy="118" rx="14" ry="8" fill="#4CAF50" transform="rotate(-30 56 118)"/>
+  <!-- Right arm -->
+  <ellipse cx="136" cy="118" rx="14" ry="8" fill="#4CAF50" transform="rotate(30 136 118)"/>
+
+  <!-- Tail -->
+  <path d="M138 150 Q168 140 162 118" stroke="#388E3C" stroke-width="18" fill="none" stroke-linecap="round"/>
+
+  <!-- Legs -->
+  <rect x="72" y="172" width="18" height="16" rx="8" fill="#388E3C"/>
+  <rect x="100" y="172" width="18" height="16" rx="8" fill="#388E3C"/>
+
+  <!-- Stars sparkle decoration -->
+  <text x="18" y="35" font-size="20" opacity="0.9">⭐</text>
+  <text x="148" y="42" font-size="16" opacity="0.8">✨</text>
+  <text x="12" y="170" font-size="14" opacity="0.75">🌟</text>
+</svg>
